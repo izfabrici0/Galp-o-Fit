@@ -85,6 +85,7 @@ function SlotItem({ slot, clothing, compact }: { slot: BodySlot; clothing?: Clot
             fill
             className="object-cover"
             sizes="80px"
+            unoptimized={clothing.image_url.startsWith('http') && !clothing.image_url.includes('supabase')}
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-graphite-light">

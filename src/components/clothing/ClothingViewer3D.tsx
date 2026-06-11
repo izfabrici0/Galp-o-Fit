@@ -153,8 +153,8 @@ export default function ClothingViewer3D({
 
   // Premium CSS 3D Parallax Card Fallback
   const cssFallback = (
-    <div className="flex items-center justify-center p-6 w-full h-full min-h-[350px] bg-graphite-light/20 rounded-2xl border border-glass-border">
-      <PerspectiveCard className="w-[240px] h-[320px] rounded-2xl overflow-hidden group shadow-premium bg-graphite border border-glass-border">
+    <div className="flex items-center justify-center p-3 w-full h-full bg-graphite-light/20 rounded-2xl border border-glass-border">
+      <PerspectiveCard className="w-[200px] h-[267px] sm:w-[220px] sm:h-[293px] rounded-2xl overflow-hidden group shadow-premium bg-graphite border border-glass-border">
         {imageUrl ? (
           <div className="relative w-full h-full">
             <Image 
@@ -184,7 +184,7 @@ export default function ClothingViewer3D({
 
   // Render WebGL Card if supported, otherwise fallback to CSS 3D Card
   return (
-    <div className={`relative w-full h-full min-h-[350px] rounded-2xl overflow-hidden bg-graphite ${className}`}>
+    <div className={`relative w-full h-full rounded-2xl overflow-hidden bg-graphite ${className}`}>
       {/* Dynamic Glow Background */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.08)_0%,transparent_70%)] pointer-events-none" />
       <div className="absolute inset-0 dot-pattern opacity-10 pointer-events-none" />

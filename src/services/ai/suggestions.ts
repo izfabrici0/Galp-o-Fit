@@ -74,7 +74,7 @@ export async function suggestOutfit(
       weather: weatherStr
     }, null, 2)
 
-    const model = ai.getGenerativeModel({ model: 'gemini-3.5-flash' })
+    const model = ai.getGenerativeModel({ model: 'gemini-1.5-flash' })
     const response = await model.generateContent([
       PROMPT + '\n\nDADOS:\n' + payload
     ])

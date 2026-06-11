@@ -140,6 +140,7 @@ export function ClothingCard({
                   fill
                   className="object-cover"
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  unoptimized={clothing.image_url.startsWith('http') && !clothing.image_url.includes('supabase')}
                 />
               </motion.div>
             ) : (

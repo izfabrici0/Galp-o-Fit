@@ -161,6 +161,7 @@ export function ScheduleTimeline({ groupedSchedules, onDelete }: ScheduleTimelin
                           fill
                           className="object-cover transition-transform duration-300 group-hover/item:scale-110"
                           sizes="64px"
+                          unoptimized={clothingData.image_url.startsWith('http') && !clothingData.image_url.includes('supabase')}
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center bg-graphite-lighter">

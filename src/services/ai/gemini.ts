@@ -11,8 +11,7 @@ import { CLOTHING_CATEGORIES, CLOTHING_STYLES, CLOTHING_SEASONS } from '@/types'
 
 /** Models to try, in order of preference */
 const MODELS = [
-  'gemini-3.5-flash',
-  'gemini-2.5-flash',
+  'gemini-1.5-flash',
   'gemini-2.0-flash'
 ]
 

@@ -147,10 +147,10 @@ export default function WardrobePage() {
             }}
           />
 
-          {/* 3D Clothing Detail Dialog */}
           <Dialog open={!!selectedClothing} onOpenChange={(open) => !open && setSelectedClothing(null)}>
             <DialogContent className="glass max-h-[90vh] overflow-y-auto border-glass-border bg-graphite sm:max-w-2xl p-6 relative">
               <button 
+                autoFocus
                 onClick={() => setSelectedClothing(null)} 
                 className="absolute right-4 top-4 text-ice-muted hover:text-ice-white transition-colors z-50 p-1 rounded-full bg-graphite-light/80"
               >

@@ -93,6 +93,9 @@ export function ClothingForm({
       const data = await res.json()
       if (data.photos) {
         setSearchResults(data.photos)
+        if (data.warning) {
+          toast(data.warning)
+        }
       } else {
         toast.error('Nenhuma imagem encontrada.')
       }

@@ -211,7 +211,7 @@ export default function SchedulePage() {
                           <div className="flex items-center gap-3 flex-1 min-w-0">
                             {selected.image_url && (
                               <div className="relative h-10 w-10 rounded-lg overflow-hidden flex-shrink-0">
-                                <Image src={selected.image_url} alt={selected.name} fill className="object-cover" sizes="40px" />
+                                <Image src={selected.image_url} alt={selected.name} fill className="object-cover" sizes="40px" unoptimized={selected.image_url.startsWith('http') && !selected.image_url.includes('supabase')} />
                               </div>
                             )}
                             <div className="min-w-0 flex-1 text-left">
@@ -285,7 +285,7 @@ export default function SchedulePage() {
                                     >
                                       <div className="relative h-12 w-12 rounded-lg overflow-hidden flex-shrink-0 bg-graphite-light">
                                         {clothing.image_url ? (
-                                          <Image src={clothing.image_url} alt={clothing.name} fill className="object-cover" sizes="48px" />
+                                          <Image src={clothing.image_url} alt={clothing.name} fill className="object-cover" sizes="48px" unoptimized={clothing.image_url.startsWith('http') && !clothing.image_url.includes('supabase')} />
                                         ) : (
                                           <div className="flex h-full w-full items-center justify-center">
                                             <Icon className="h-5 w-5 text-ice-muted/20" />
