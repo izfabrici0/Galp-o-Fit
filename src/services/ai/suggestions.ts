@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from '@google/generative-ai'
+import { GoogleGenAI } from '@google/genai'
 import type { Clothing, OutfitBySlots, ScheduleWithDetails } from '@/types'
 import { fetchDailyWeather } from '@/services/weather'
 
@@ -35,11 +35,11 @@ export async function suggestOutfit(
   date?: string,
   coords?: { latitude: number; longitude: number }
 ): Promise<{ outfit: OutfitBySlots; reason: string } | null> {
-  const apiKey = process.env.GOOGLE_GEMINI_API_KEY
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GEMINI_API_KEY
   if (!apiKey || userClothes.length === 0) return null
 
   try {
-    const ai = new GoogleGenerativeAI(apiKey)
+    const ai = new GoogleGenAI({ apiKey })
 
     const others = othersSchedules.map(s => {
       const cData = Array.isArray(s.clothes) ? s.clothes[0] : s.clothes;
@@ -74,12 +74,12 @@ export async function suggestOutfit(
       weather: weatherStr
     }, null, 2)
 
-    const model = ai.getGenerativeModel({ model: 'gemini-1.5-flash' })
-    const response = await model.generateContent([
-      PROMPT + '\n\nDADOS:\n' + payload
-    ])
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.5-flash',
+      contents: [PROMPT + '\n\nDADOS:\n' + payload]
+    })
 
-    const text = response.response.text().trim()
+    const text = (response.text || '').trim()
     const cleaned = text
       .replace(/^```json\s*/i, '')
       .replace(/^```\s*/i, '')

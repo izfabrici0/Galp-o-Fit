@@ -1,18 +1,19 @@
 /**
  * AI Clothing Analyzer — Google Gemini Provider
  *
- * Uses the @google/generative-ai SDK.
+ * Uses the new @google/genai SDK.
  * Tries multiple models as fallback in case of quota limits.
  */
 
-import { GoogleGenerativeAI } from '@google/generative-ai'
+import { GoogleGenAI } from '@google/genai'
 import type { ClothingAnalyzer, ClothingAnalysis } from './types'
 import { CLOTHING_CATEGORIES, CLOTHING_STYLES, CLOTHING_SEASONS } from '@/types'
 
 /** Models to try, in order of preference */
 const MODELS = [
-  'gemini-1.5-flash',
-  'gemini-2.0-flash'
+  'gemini-3.5-flash',
+  'gemini-2.0-flash',
+  'gemini-1.5-flash'
 ]
 
 const PROMPT = `Você é um especialista em moda e análise de roupas.
@@ -37,16 +38,16 @@ Regras:
 - Todos os textos em português brasileiro`
 
 export class GeminiAnalyzer implements ClothingAnalyzer {
-  private ai: GoogleGenerativeAI
+  private ai: GoogleGenAI
 
   constructor() {
-    const apiKey = process.env.GOOGLE_GEMINI_API_KEY
+    const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GEMINI_API_KEY
     if (!apiKey) {
       throw new Error(
-        'GOOGLE_GEMINI_API_KEY não configurada. Adicione ao .env.local'
+        'GEMINI_API_KEY ou GOOGLE_GEMINI_API_KEY não configurada. Adicione ao painel do Vercel.'
       )
     }
-    this.ai = new GoogleGenerativeAI(apiKey)
+    this.ai = new GoogleGenAI({ apiKey })
   }
 
   async analyze(imageBase64: string, mimeType: string): Promise<ClothingAnalysis> {
@@ -56,18 +57,20 @@ export class GeminiAnalyzer implements ClothingAnalyzer {
       try {
         console.log(`[AI] Trying model: ${modelName}`)
 
-        const model = this.ai.getGenerativeModel({ model: modelName })
-        const response = await model.generateContent([
-          PROMPT,
-          {
-            inlineData: {
-              mimeType,
-              data: imageBase64,
+        const response = await this.ai.models.generateContent({
+          model: modelName,
+          contents: [
+            {
+              inlineData: {
+                mimeType,
+                data: imageBase64,
+              },
             },
-          },
-        ])
+            PROMPT,
+          ],
+        })
 
-        const text = response.response.text().trim()
+        const text = (response.text || '').trim()
 
         // Strip markdown fences if Gemini wraps the JSON
         const cleaned = text
@@ -119,8 +122,8 @@ export class GeminiAnalyzer implements ClothingAnalyzer {
       }
     }
 
-    // All models failed with rate limits
-    throw new Error(
+    // All models failed
+    throw lastError || new Error(
       'Todos os modelos estão com limite de cota. Aguarde 1 minuto e tente novamente.'
     )
   }

@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from '@google/generative-ai'
+import { GoogleGenAI } from '@google/genai'
 import type { ScheduleWithDetails } from '@/types'
 
 const PROMPT = `Você é um analista de moda especialista em dinâmicas de escritório.
@@ -36,11 +36,11 @@ export async function generateDateInsights(
     return cached.data
   }
 
-  const apiKey = process.env.GOOGLE_GEMINI_API_KEY
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GEMINI_API_KEY
   if (!apiKey) return []
 
   try {
-    const ai = new GoogleGenerativeAI(apiKey)
+    const ai = new GoogleGenAI({ apiKey })
     
     const clothesData = schedules.map(s => {
       const pData = Array.isArray(s.profiles) ? s.profiles[0] : s.profiles
@@ -57,12 +57,12 @@ export async function generateDateInsights(
     })
 
     const payload = JSON.stringify(clothesData, null, 2)
-    const model = ai.getGenerativeModel({ model: 'gemini-3.5-flash' })
-    const response = await model.generateContent([
-      PROMPT + '\n\n' + payload
-    ])
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.5-flash',
+      contents: [PROMPT + '\n\n' + payload]
+    })
 
-    const text = response.response.text().trim()
+    const text = (response.text || '').trim()
     const cleaned = text
       .replace(/^```json\s*/i, '')
       .replace(/^```\s*/i, '')
