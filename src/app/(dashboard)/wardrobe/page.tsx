@@ -148,7 +148,7 @@ export default function WardrobePage() {
           />
 
           <Dialog open={!!selectedClothing} onOpenChange={(open) => !open && setSelectedClothing(null)}>
-            <DialogContent className="glass max-h-[90vh] overflow-y-auto border-glass-border bg-graphite sm:max-w-2xl p-6 relative">
+            <DialogContent className="glass max-h-[90vh] overflow-y-auto border-glass-border bg-graphite sm:max-w-2xl p-6">
               <button 
                 autoFocus
                 onClick={() => setSelectedClothing(null)} 
