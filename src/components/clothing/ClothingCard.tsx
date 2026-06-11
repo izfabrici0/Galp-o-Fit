@@ -94,9 +94,12 @@ export function ClothingCard({
   const handleDelete = async () => {
     setDeleting(true)
     try {
-      await deleteClothing(clothing.id)
-      toast.success(`"${clothing.name}" excluída do guarda-roupa.`)
-      onDelete?.(clothing.id)
+      if (onDelete) {
+        await onDelete(clothing.id)
+      } else {
+        await deleteClothing(clothing.id)
+        toast.success(`"${clothing.name}" excluída do guarda-roupa.`)
+      }
     } catch {
       toast.error('Erro ao excluir a peça.')
     } finally {
@@ -172,10 +175,10 @@ export function ClothingCard({
               </div>
             )}
 
-            {/* Delete button — visible on hover */}
+            {/* Delete button — visible on hover on desktop, always visible on mobile */}
             {showDelete && (
               <button
-                className="absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-red-500/80 text-white opacity-0 shadow-lg backdrop-blur-sm transition-all duration-200 group-hover:opacity-100 hover:bg-red-500 hover:scale-110 active:scale-95"
+                className="absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-red-500/80 text-white opacity-100 md:opacity-0 md:group-hover:opacity-100 shadow-lg backdrop-blur-sm transition-all duration-200 hover:bg-red-500 hover:scale-110 active:scale-95"
                 onClick={(e) => {
                   e.stopPropagation()
                   setConfirmOpen(true)
