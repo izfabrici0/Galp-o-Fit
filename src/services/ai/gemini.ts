@@ -48,6 +48,7 @@ export class GeminiAnalyzer implements ClothingAnalyzer {
         'GEMINI_API_KEY ou GOOGLE_GEMINI_API_KEY não configurada. Adicione ao painel do Vercel.'
       )
     }
+    console.log(`[GeminiInit] Using API key prefix: ${apiKey.substring(0, 8)}... (length: ${apiKey.length})`)
     this.ai = new GoogleGenAI({ apiKey })
   }
 
