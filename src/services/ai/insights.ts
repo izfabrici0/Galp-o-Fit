@@ -1,6 +1,13 @@
 import { GoogleGenAI } from '@google/genai'
 import type { ScheduleWithDetails } from '@/types'
 
+const MODELS = [
+  'gemini-3.5-flash',
+  'gemini-2.5-flash',
+  'gemini-2.0-flash',
+  'gemini-1.5-flash'
+]
+
 const PROMPT = `Você é um analista de moda especialista em dinâmicas de escritório.
 Estou te enviando uma lista dos looks agendados pelos meus colegas de trabalho para um dia específico.
 
@@ -57,13 +64,49 @@ export async function generateDateInsights(
     })
 
     const payload = JSON.stringify(clothesData, null, 2)
-    const response = await ai.models.generateContent({
-      model: 'gemini-3.5-flash',
-      contents: [PROMPT + '\n\n' + payload]
-    })
+    
+    let lastError: Error | null = null
+    let responseText = ''
 
-    const text = (response.text || '').trim()
-    const cleaned = text
+    for (const modelName of MODELS) {
+      try {
+        console.log(`[AI Insights] Trying model: ${modelName}`)
+        const response = await ai.models.generateContent({
+          model: modelName,
+          contents: [PROMPT + '\n\n' + payload]
+        })
+        responseText = (response.text || '').trim()
+        console.log(`[AI Insights] Success with model: ${modelName}`)
+        break
+      } catch (error) {
+        lastError = error as Error
+        const msg = (error as Error).message ?? ''
+        
+        // Try the next model for rate limits, quota limits, deprecated models, or API Gateway blocks (like API_KEY_INVALID on exceeded quota)
+        if (
+          msg.includes('429') ||
+          msg.includes('503') ||
+          msg.includes('404') ||
+          msg.includes('400') ||
+          msg.includes('NOT_FOUND') ||
+          msg.includes('quota') ||
+          msg.includes('API_KEY_INVALID') ||
+          msg.includes('API key not valid') ||
+          msg.includes('Too Many Requests') ||
+          msg.includes('overloaded')
+        ) {
+          console.warn(`[AI Insights] Error on ${modelName}: ${msg}. Trying next...`)
+          continue
+        }
+        throw error
+      }
+    }
+
+    if (!responseText) {
+      throw lastError || new Error('Todos os modelos de IA falharam nos insights.')
+    }
+
+    const cleaned = responseText
       .replace(/^```json\s*/i, '')
       .replace(/^```\s*/i, '')
       .replace(/\s*```$/i, '')

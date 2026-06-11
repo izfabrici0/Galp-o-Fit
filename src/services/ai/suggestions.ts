@@ -2,6 +2,13 @@ import { GoogleGenAI } from '@google/genai'
 import type { Clothing, OutfitBySlots, ScheduleWithDetails } from '@/types'
 import { fetchDailyWeather } from '@/services/weather'
 
+const MODELS = [
+  'gemini-3.5-flash',
+  'gemini-2.5-flash',
+  'gemini-2.0-flash',
+  'gemini-1.5-flash'
+]
+
 const PROMPT = `Você é um personal stylist para ambiente de escritório.
 Sua tarefa é sugerir UMA combinação de roupas para o usuário vestir no dia selecionado, levando em consideração a temperatura e condições climáticas informadas abaixo.
 
@@ -74,13 +81,48 @@ export async function suggestOutfit(
       weather: weatherStr
     }, null, 2)
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-3.5-flash',
-      contents: [PROMPT + '\n\nDADOS:\n' + payload]
-    })
+    let lastError: Error | null = null
+    let responseText = ''
 
-    const text = (response.text || '').trim()
-    const cleaned = text
+    for (const modelName of MODELS) {
+      try {
+        console.log(`[AI Suggestions] Trying model: ${modelName}`)
+        const response = await ai.models.generateContent({
+          model: modelName,
+          contents: [PROMPT + '\n\nDADOS:\n' + payload]
+        })
+        responseText = (response.text || '').trim()
+        console.log(`[AI Suggestions] Success with model: ${modelName}`)
+        break
+      } catch (error) {
+        lastError = error as Error
+        const msg = (error as Error).message ?? ''
+        
+        // Try the next model for rate limits, quota limits, deprecated models, or API Gateway blocks (like API_KEY_INVALID on exceeded quota)
+        if (
+          msg.includes('429') ||
+          msg.includes('503') ||
+          msg.includes('404') ||
+          msg.includes('400') ||
+          msg.includes('NOT_FOUND') ||
+          msg.includes('quota') ||
+          msg.includes('API_KEY_INVALID') ||
+          msg.includes('API key not valid') ||
+          msg.includes('Too Many Requests') ||
+          msg.includes('overloaded')
+        ) {
+          console.warn(`[AI Suggestions] Error on ${modelName}: ${msg}. Trying next...`)
+          continue
+        }
+        throw error
+      }
+    }
+
+    if (!responseText) {
+      throw lastError || new Error('Todos os modelos de IA falharam na sugestão.')
+    }
+
+    const cleaned = responseText
       .replace(/^```json\s*/i, '')
       .replace(/^```\s*/i, '')
       .replace(/\s*```$/i, '')

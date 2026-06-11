@@ -12,6 +12,7 @@ import { CLOTHING_CATEGORIES, CLOTHING_STYLES, CLOTHING_SEASONS } from '@/types'
 /** Models to try, in order of preference */
 const MODELS = [
   'gemini-3.5-flash',
+  'gemini-2.5-flash',
   'gemini-2.0-flash',
   'gemini-1.5-flash'
 ]
@@ -111,8 +112,19 @@ export class GeminiAnalyzer implements ClothingAnalyzer {
         lastError = error as Error
         const msg = (error as Error).message ?? ''
 
-        // If it's a rate limit or server error or 404, try the next model
-        if (msg.includes('429') || msg.includes('503') || msg.includes('404') || msg.includes('NOT_FOUND') || msg.includes('quota') || msg.includes('High demand') || msg.includes('high demand') || msg.includes('Too Many Requests') || msg.includes('overloaded')) {
+        // Try the next model for rate limits, quota limits, deprecated models, or API Gateway blocks (like API_KEY_INVALID on exceeded quota)
+        if (
+          msg.includes('429') ||
+          msg.includes('503') ||
+          msg.includes('404') ||
+          msg.includes('400') ||
+          msg.includes('NOT_FOUND') ||
+          msg.includes('quota') ||
+          msg.includes('API_KEY_INVALID') ||
+          msg.includes('API key not valid') ||
+          msg.includes('Too Many Requests') ||
+          msg.includes('overloaded')
+        ) {
           console.warn(`[AI] Error on ${modelName}: ${msg}. Trying next...`)
           continue
         }
